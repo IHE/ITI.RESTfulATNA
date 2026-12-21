@@ -1,3 +1,14 @@
+# 1:XX Audit Trail and Node Authentication (ATNA)
+The Audit Trail and Node Authentication (ATNA) Profile specifies the foundational elements needed by all forms of secure systems: node authentication, user authentication, event logging (audit), and telecommunications encryption. It is also used to indicate that other internal security properties such as access control, configuration control, and privilege restrictions are provided.
+Many other IHE profiles require or recommend grouping with ATNA actors as part of their security considerations.
+The ATNA Profile defines capabilities to both send to and retrieve messages from an Audit Record Repository (ARR):
+<ul>
+    <li> The Record Audit Event [ITI-20] transaction enables a Secure Node, Secure Application or an Audit Record Forwarder to send a single or a group of Audit Records to an Audit Record Repository. This transaction supports encodings: syslog protocol over TLS, syslog protocol over UDP, or an HTTP POST of FHIR AuditEvent Resources. </li>
+    <li> The Retrieve ATNA Audit Event [ITI-81] transaction enables an Audit Consumer to retrieve ATNA audit records stored within an Audit Record Repository. This transaction is based on a FHIR RESTful search operation on AuditEvent Resources.</li>
+    <li> The Retrieve Syslog Event [ITI-82] transaction enables an Audit Consumer to search syslog messages stored in an Audit Record Repository. This transaction is defined as a RESTful operation. The search parameters are based on syslog metadata.</li>
+</ul>
+Note that audit events sent to the Audit Record Repository using Syslog protocol may not conform to ATNA Audit Events, so the Retrieve Syslog Event [ITI-82] transaction enables retrieval of audit records based on syslog metadata values.
+
 <a name="actors-and-transactions"> </a>
 
 ## 1:XX.1 Actors, Transactions, and Content Modules
@@ -37,9 +48,13 @@ The figure below shows the actors directly involved in the RESTfulAtna Profile a
 |                         | Record Audit Event [ITI-20]        | R           | ITI TF-2: 3.20 |
 | Secure Application      | Authenticate Node [ITI-19]         | R           | ITI TF-2: 3.19 |
 |                         | Record Audit Event [ITI-20]        | R           | ITI TF-2: 3.20 |
+{: .grid}
 
 ### 1:XX.1.1 Actors
 The actors in this profile are described in more detail in the sections below.
+
+<a name="ARR"> </a>
+
 #### 1:XX.1.1.1 Audit Record Repository
 
 > The Audit Record Repository receives event audit reports and stores
@@ -67,6 +82,8 @@ The actors in this profile are described in more detail in the sections below.
 > The Audit Record Repository be grouped with a Secure Node or Secure Application.
 > The Audit Record Repository may support search capabilities as defined in ITI TF-2: 3.81 and 3.82.
 > Audit Record Repository may support search capabilities as defined in ITI TF-2: 3.81 and 3.82.
+
+<a name="AC"> </a>
 
 #### 1:XX.1.1.2 Audit Consumer
 
@@ -177,7 +194,7 @@ To facilitate that, the EHR system can query for audit events related to transac
 A patient wants to discover the list of people that accessed a specific study. Using those data, the patient discovers if privacy policies were correctly applied.
 
 <figure>
-  <img src="usecase2.svg" alt="Patient access to his audit records Process Flow"/>
+  <img src="UseCase2.png" alt="Patient access to his audit records Process Flow" style="width:100%"/>
   <figcaption><b>1:XX.3.2-1: Patient access to his audit records Process Flow</b></figcaption>
 </figure>
 
@@ -186,6 +203,21 @@ During a hospitalization, Mr. Brown was asked to sign a consent to share documen
 Access to all the data collected during Mr. Brown’s hospitalization by clinicians involved in his care are tracked as “Export” or “Disclosure events for a “Treatment” purpose. An access to the data by the research facility would be tracked as “Export” or “Disclosure” events for a “Research” purpose. Mr. Brown’s healthcare facility provides on-line access to health information. Mr. Brown can use a web app to access this data (shared using XDS or XCA infrastructure). The web app can also display audit information related to those documents/studies. Audit records are collected by many ATNA Audit Record Repositories, but local policies or system configurations allows the web app to identify the right Audit Record Repository system that stores relevant records. Using the document and study identifiers, the web app can query the appropriate ATNA Audit Record Repository.
 The web app reports to Mr. Brown that his documents/studies had been disclosed or exported for both treatment and research purposes.
 
+## 1:XX.4 Technical Approach to Query use cases
+A wide variety of specific reports and analyses may be needed. It is assumed there will be a reporting and analysis system with extensive database and programmability features. The interoperability need is to search suitable subsets of the records held by the Audit Record Repository, and to combine and analyze those records to determine a final result.
+Rather than support a highly complex query capability, ATNA defines simple search transactions that can be combined to fit real-world needs.
+The Retrieve ATNA Audit Event [ITI-81] transaction support searches based on:
+<ul>
+<li>Patient identifier: this search parameter allows discovering all of the events that occurred related to a specific patient.</li>
+<li>User identifier: this search parameter allows discovering all of the actions performed by a specific user.</li>
+<li>Object identifier: this search parameter allows discovering each event that occurred related to a specific object (e.g., study, reports, image, etc.).</li>
+<li>Time frame: this search parameter allows discovering all of the events that occurred during a specific time frame.</li>
+<li>Event type: this search parameter allows discovering all of the occurrences of a specific event (e.g., Data Export, Data Import, Query, Authentication, etc.).</li>
+<li>Application identifier: this search parameter allows discovering all of the events recorded by a specific application or system.</li>
+<li>>Event Outcome Indicator: this search parameter allows discovering all of the events characterized by a specific outcome (e.g., Success, Failure, etc.) of the related event.</li>
+</ul>
+For additional analysis beyond that which is fulfilled by the above parameters, the Audit Consumer can perform a search for records from the time frame expected, and then perform a more detailed analysis on those records, locally.
+Further details about message semantics are defined in Section ITI TF-2: 3.81.
 
 <a name="security-considerations"> </a>
 
